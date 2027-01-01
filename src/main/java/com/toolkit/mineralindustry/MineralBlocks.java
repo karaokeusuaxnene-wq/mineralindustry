@@ -74,9 +74,9 @@ public final class MineralBlocks {
 
     // ---------------- 掘进采矿机 3 ----------------
     public static final DeferredBlock<BorerCasingBlock> BORER_CASING = BLOCKS.registerBlock("borer_casing",
-            BorerCasingBlock::new, props -> machine(props.sound(SoundType.METAL)));
+            BorerCasingBlock::new, props -> machine(props.sound(SoundType.METAL)).noLootTable());
     public static final DeferredBlock<BorerCoreBlock> BORER_CORE = BLOCKS.registerBlock("borer_core",
-            BorerCoreBlock::new, props -> machine(props.sound(SoundType.METAL)));
+            BorerCoreBlock::new, props -> machine(props.sound(SoundType.METAL)).noLootTable());
     public static final DeferredBlock<Block> ROADBED = BLOCKS.registerBlock("roadbed",
             Block::new, props -> props.mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM).strength(1.5F, 1.5F)
                     .requiresCorrectToolForDrops().sound(SoundType.STONE));

@@ -16,7 +16,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
 /**
- * 掘进采矿机 GUI（176x196，贴图 borer.png；进度箭头 borer_arrow.png、火焰 borer_flame.png 以 overlay 叠加）。
+ * 掘进采矿机 GUI（面板 176x196，贴图 borer.png 为 256x256 画布；进度箭头 borer_arrow_empty/full、火苗 borer_flame_empty/full 叠加）。
  *
  * 布局：标题 (8,6)；钻头槽 (20,18)、燃料槽 (44,18)、铁轨槽 (96,18)、路基槽 (120,18)；
  * 进度箭头 (68,22) 22x12；火焰 (46,38) 10x12；产物仓 3x9 从 (8,48) 起；玩家背包 y=112/130/148；快捷栏 y=170。
@@ -26,10 +26,14 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 public class BorerCoreScreen extends AbstractContainerScreen<BorerCoreMenu> {
     private static final Identifier TEXTURE =
             Identifier.fromNamespaceAndPath(MineralIndustryMod.MODID, "textures/gui/container/borer.png");
-    private static final Identifier ARROW =
-            Identifier.fromNamespaceAndPath(MineralIndustryMod.MODID, "textures/gui/container/borer_arrow.png");
-    private static final Identifier FLAME =
-            Identifier.fromNamespaceAndPath(MineralIndustryMod.MODID, "textures/gui/container/borer_flame.png");
+    private static final Identifier ARROW_EMPTY =
+            Identifier.fromNamespaceAndPath(MineralIndustryMod.MODID, "textures/gui/container/borer_arrow_empty.png");
+    private static final Identifier ARROW_FULL =
+            Identifier.fromNamespaceAndPath(MineralIndustryMod.MODID, "textures/gui/container/borer_arrow_full.png");
+    private static final Identifier FLAME_EMPTY =
+            Identifier.fromNamespaceAndPath(MineralIndustryMod.MODID, "textures/gui/container/borer_flame_empty.png");
+    private static final Identifier FLAME_FULL =
+            Identifier.fromNamespaceAndPath(MineralIndustryMod.MODID, "textures/gui/container/borer_flame_full.png");
 
     private static final int ARROW_W = 22;
     private static final int ARROW_H = 12;
@@ -56,24 +60,29 @@ public class BorerCoreScreen extends AbstractContainerScreen<BorerCoreMenu> {
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
+        // 底图 borer.png 为 256×256 画布：左上 176×196 是面板，右侧是素材区（不绘制）
         graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0.0F, 0.0F, imageWidth, imageHeight, 256, 256);
 
-        // 进度箭头：按 progress(0..1000) 从左向右裁剪（进度 0 时不画，露出底槽）
+        // 进度箭头：先画空箭头底，再按 progress(0..1000) 从左向右叠加满箭头
+        graphics.blit(RenderPipelines.GUI_TEXTURED, ARROW_EMPTY, leftPos + BorerCoreMenu.ARROW_X, topPos + BorerCoreMenu.ARROW_Y,
+                0.0F, 0.0F, ARROW_W, ARROW_H, ARROW_W, ARROW_H);
         int progress = menu.getProgressScaled();
         if (progress > 0) {
             int w = Math.max(1, Math.min(ARROW_W, (progress * ARROW_W + 999) / 1000));
-            graphics.blit(RenderPipelines.GUI_TEXTURED, ARROW, leftPos + BorerCoreMenu.ARROW_X, topPos + BorerCoreMenu.ARROW_Y,
+            graphics.blit(RenderPipelines.GUI_TEXTURED, ARROW_FULL, leftPos + BorerCoreMenu.ARROW_X, topPos + BorerCoreMenu.ARROW_Y,
                     0.0F, 0.0F, w, ARROW_H, ARROW_W, ARROW_H);
         }
 
-        // 火焰：按剩余燃烧时间从底部向上裁剪
+        // 燃烧火苗：先画空火苗底，再按剩余燃烧时间从底部向上叠加满火苗
+        graphics.blit(RenderPipelines.GUI_TEXTURED, FLAME_EMPTY, leftPos + BorerCoreMenu.FLAME_X, topPos + BorerCoreMenu.FLAME_Y,
+                0.0F, 0.0F, FLAME_W, FLAME_H, FLAME_W, FLAME_H);
         int burnTime = menu.getBurnTime();
         int burnTotal = menu.getBurnTotal();
         if (burnTime > 0 && burnTotal > 0) {
             int h = Math.max(1, Math.min(FLAME_H, (burnTime * FLAME_H + burnTotal - 1) / burnTotal));
             int srcV = FLAME_H - h;
-            graphics.blit(RenderPipelines.GUI_TEXTURED, FLAME, leftPos + BorerCoreMenu.FLAME_X, topPos + BorerCoreMenu.FLAME_Y + srcV,
-                    0.0F, (float) srcV, FLAME_W, h, FLAME_W, FLAME_H);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, FLAME_FULL, leftPos + BorerCoreMenu.FLAME_X,
+                    topPos + BorerCoreMenu.FLAME_Y + srcV, 0.0F, (float) srcV, FLAME_W, h, FLAME_W, FLAME_H);
         }
     }
 

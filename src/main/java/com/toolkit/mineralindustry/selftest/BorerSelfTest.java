@@ -6,6 +6,7 @@ import com.toolkit.mineralindustry.MineralIndustryMod;
 import com.toolkit.mineralindustry.MineralItems;
 import com.toolkit.mineralindustry.MineralSelfTest;
 import com.toolkit.mineralindustry.block.BorerCoreBlockEntity;
+import com.toolkit.mineralindustry.block.BorerStructure;
 import com.toolkit.mineralindustry.menu.BorerCoreMenu;
 
 import net.minecraft.core.BlockPos;
@@ -50,6 +51,7 @@ public final class BorerSelfTest {
         passed = 0;
         failed = 0;
         runSafe("borer/structure", () -> testStructure(level, x, y, z));
+        runSafe("borer/place-dismantle", () -> testPlaceDismantle(level, x, y, z));
         runSafe("borer/slots-menu", () -> testSlotsAndMenu(level, x, y, z));
         runSafe("borer/mining-move", () -> testMiningAndMove(level, x, y, z));
         runSafe("borer/no-fuel", () -> testNoFuel(level, x, y, z));
@@ -60,6 +62,121 @@ public final class BorerSelfTest {
         runSafe("borer/tungsten", () -> testTungsten(level, x, y, z));
         runSafe("borer/unit-semantics", () -> testUnitSemantics(level, x, y, z));
         MineralIndustryMod.LOGGER.info("{} borer selftest summary: {} passed, {} failed", TAG, passed, failed);
+    }
+
+    // =====================================================================
+    // 1b. 单物品整机：一次摆出 3×3×2（18 格）/ 任意一格找到核心 / 挖任意一格整机消失掉 1 个物品
+    // =====================================================================
+    private static void testPlaceDismantle(ServerLevel level, int x, int y, int z) {
+        BlockPos base = new BlockPos(x, y, z);
+        int x0 = x - 3;
+        int y0 = y - 3;
+        int z0 = z - 3;
+        int x1 = x + 6;
+        int y1 = y + 2;
+        int z1 = z + 3;
+        clearBox(level, x0, y0, z0, x1, y1, z1);
+        try {
+            // 1) 一次性摆出整机
+            boolean placed = BorerStructure.place(level, base, F);
+            BlockPos core = base.above();
+            check("borer/place-ok", placed && level.getBlockState(core).is(MineralBlocks.BORER_CORE.get())
+                    && level.getBlockState(core).getValue(BlockStateProperties.HORIZONTAL_FACING) == F,
+                    "placed=" + placed + " core=" + level.getBlockState(core));
+            check("borer/place-valid", BorerStructure.isValid(level, core) && beAt(level, core) != null,
+                    "18-block structure should be valid after single-item placement");
+
+            int borerCount = 0;
+            boolean facingOk = true;
+            boolean partsOk = true;
+            for (int forward = 0; forward < 2; forward++) {
+                for (int side = -1; side <= 1; side++) {
+                    for (int h = 0; h < 3; h++) {
+                        BlockState st = level.getBlockState(BorerStructure.cell(base, F, forward, side, h));
+                        boolean coreCell = BorerStructure.isCoreCell(forward, side, h);
+                        if (st.getBlock() instanceof com.toolkit.mineralindustry.block.BorerCoreBlock
+                                || st.getBlock() instanceof com.toolkit.mineralindustry.block.BorerCasingBlock) {
+                            borerCount++;
+                        }
+                        if (!st.hasProperty(BlockStateProperties.HORIZONTAL_FACING)
+                                || st.getValue(BlockStateProperties.HORIZONTAL_FACING) != F) {
+                            facingOk = false;
+                        }
+                        if (!coreCell) {
+                            int part = st.getValue(com.toolkit.mineralindustry.block.BorerCasingBlock.PART);
+                            if (part != BorerStructure.partFor(forward, side, h)) {
+                                partsOk = false;
+                            }
+                        }
+                    }
+                }
+            }
+            check("borer/place-18-blocks-facing", borerCount == 18 && facingOk, "count=" + borerCount + " facingOk=" + facingOk);
+            check("borer/place-parts-assembled", partsOk && BorerStructure.partsMatch(level, core),
+                    "17 casing parts must match the 3x3x2 assembled model layout");
+
+            // 2) 任意一格都能反查到核心
+            BlockPos frontCorner = BorerStructure.cell(base, F, 1, 1, 0);
+            BlockPos backBottom = BorerStructure.cell(base, F, 0, -1, 0);
+            check("borer/find-core-from-parts",
+                    core.equals(BorerStructure.findCore(level, frontCorner, true))
+                            && core.equals(BorerStructure.findCore(level, backBottom, true))
+                            && core.equals(BorerStructure.findCore(level, core, true)),
+                    "front=" + BorerStructure.findCore(level, frontCorner, true)
+                            + " back=" + BorerStructure.findCore(level, backBottom, true));
+
+            // 3) 空间不足 → 放置失败且不破坏现场
+            BorerStructure.dismantle(level, core, core, false);
+            check("borer/dismantle-no-drop", level.getBlockState(core).isAir()
+                    && level.getBlockState(frontCorner).isAir(), "cells should be air after dismantle");
+            level.setBlock(frontCorner, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
+            boolean blocked = BorerStructure.place(level, base, F);
+            check("borer/place-obstructed-false", !blocked && level.getBlockState(core).isAir()
+                    && level.getBlockState(frontCorner).is(Blocks.STONE),
+                    "placed=" + blocked + " core=" + level.getBlockState(core));
+            level.setBlock(frontCorner, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+
+            // 4) 挖任意一格 → 整机 18 格清空、掉 1 个「掘进采矿机」+ 内容物
+            boolean placed2 = BorerStructure.place(level, base, F);
+            BorerCoreBlockEntity be = beAt(level, core);
+            if (!placed2 || be == null) {
+                logFail("borer/place-dismantle-setup", "second placement failed");
+                return;
+            }
+            be.setItem(BorerCoreBlockEntity.SLOT_DRILL, new ItemStack(MineralItems.BORER_DRILL_STEEL.get()));
+            be.setItem(BorerCoreBlockEntity.OUTPUT_START, new ItemStack(Items.COBBLESTONE, 3));
+            BorerStructure.dismantle(level, core, frontCorner, true);
+
+            boolean allAir = true;
+            for (int forward = 0; forward < 2; forward++) {
+                for (int side = -1; side <= 1; side++) {
+                    for (int h = 0; h < 3; h++) {
+                        if (!level.getBlockState(BorerStructure.cell(base, F, forward, side, h)).isAir()) {
+                            allAir = false;
+                        }
+                    }
+                }
+            }
+            check("borer/dismantle-clears-18", allAir, "18 cells should be air after dismantle");
+            int coreDrops = 0;
+            int drillDrops = 0;
+            int cobbleDrops = 0;
+            for (ItemEntity e : level.getEntitiesOfClass(ItemEntity.class, itemBox(x, y, z))) {
+                ItemStack st = e.getItem();
+                if (st.is(MineralItems.BORER_CORE.get())) {
+                    coreDrops += st.getCount();
+                } else if (st.is(MineralItems.BORER_DRILL_STEEL.get())) {
+                    drillDrops += st.getCount();
+                } else if (st.is(Items.COBBLESTONE)) {
+                    cobbleDrops += st.getCount();
+                }
+            }
+            check("borer/dismantle-drops-one-machine-and-contents",
+                    coreDrops == 1 && drillDrops == 1 && cobbleDrops == 3 && level.getBlockEntity(core) == null,
+                    "coreDrops=" + coreDrops + " drillDrops=" + drillDrops + " cobbleDrops=" + cobbleDrops);
+        } finally {
+            clearBox(level, x0, y0, z0, x1, y1, z1);
+        }
     }
 
     // =====================================================================
@@ -149,18 +266,17 @@ public final class BorerSelfTest {
 
     /** 搭建完整机器：后层 8 外壳 + 前层 9 外壳（均 facing=f）+ 主控 core[facing=f]。 */
     private static BorerCoreBlockEntity placeCore(ServerLevel level, BlockPos c, Direction f) {
-        BlockState casing = casingState(f);
         for (int i = -1; i <= 1; i++) {
             for (int k = -1; k <= 1; k++) {
                 if (i == 0 && k == 0) {
                     continue;
                 }
-                level.setBlock(back(c, f, i, k), casing, Block.UPDATE_ALL);
+                level.setBlock(back(c, f, i, k), BorerStructure.casingState(f, 0, i, k + 1), Block.UPDATE_ALL);
             }
         }
         for (int i = -1; i <= 1; i++) {
             for (int k = -1; k <= 1; k++) {
-                level.setBlock(front(c, f, i, k), casing, Block.UPDATE_ALL);
+                level.setBlock(front(c, f, i, k), BorerStructure.casingState(f, 1, i, k + 1), Block.UPDATE_ALL);
             }
         }
         level.setBlock(c, coreState(f), Block.UPDATE_ALL);
@@ -507,6 +623,8 @@ public final class BorerSelfTest {
             BorerCoreBlockEntity newBe = beAt(level, cPrime);
             check("borer/move-completed", newBe != null && moveSteps + 1 == moveTicks,
                     "newBe=" + newBe + " moveTicks=" + (moveSteps + 1) + " expected=" + moveTicks);
+            check("borer/move-parts-updated", BorerStructure.partsMatch(level, cPrime),
+                    "after move the 17 casings must be re-numbered for the new core position");
             if (newBe == null) {
                 return;
             }

@@ -51,10 +51,15 @@ SOLID_BLOCKS = ORE_BLOCKS + MACHINE_BLOCKS
 FLUIDS = ["molten_iron", "molten_copper", "molten_gold"]
 ALL_BLOCKS = SOLID_BLOCKS + FLUIDS
 NON_BLOCK_ITEMS = (["molten_iron_bucket", "molten_copper_bucket", "molten_gold_bucket", "prospector",
-                    "borer_drill_steel", "borer_drill_tungsten"]
+                    "borer_drill_steel", "borer_drill_tungsten", "borer_core"]
                    + [f"{m}_{s}" for m in ("iron", "copper", "gold") for s in ("plate", "rod", "gear")]
                    + ["mold_base", "mold_ingot", "mold_block", "mold_plate", "mold_rod", "mold_gear"])
-ALL_ITEMS = SOLID_BLOCKS + NON_BLOCK_ITEMS
+# 掘进采矿机改为「单物品整机」（同精密制造台）：borer_core 是自定义放置物品、不再是 BlockItem；
+# borer_casing 只是结构件，无物品、无掉落表；两者掉落在 BorerStructure.dismantle 里由代码给出 1 个 borer_core。
+NO_ITEM_BLOCKS = {"borer_core", "borer_casing"}
+NO_LOOT_BLOCKS = {"borer_core", "borer_casing"}
+ITEM_BLOCKS = [b for b in SOLID_BLOCKS if b not in NO_ITEM_BLOCKS]
+ALL_ITEMS = ITEM_BLOCKS + NON_BLOCK_ITEMS
 STONE_TIER = ["iron_ore_poor", "iron_ore_limonite", "copper_ore_malachite", "copper_ore_chalcopyrite",
               "coal_ore_lignite", "coal_ore_bituminous", "pyrite_ore"]
 IRON_TIER = ["iron_ore_hematite", "iron_ore_magnetite", "copper_ore_chalcocite", "copper_ore_cuprite",
@@ -199,6 +204,8 @@ def check_resource_files():
 def check_loot_tags():
     loot_dir = os.path.join(DATA, NS, "loot_table", "blocks")
     for b in SOLID_BLOCKS:
+        if b in NO_LOOT_BLOCKS:
+            continue
         p = os.path.join(loot_dir, b + ".json")
         if not os.path.exists(p):
             err("缺少 loot table: " + b)
@@ -421,7 +428,6 @@ def check_recipes():
         "mold_plate": [(NS + ":mold_base", 1), (NS + ":iron_plate", 1), 1],
         "mold_rod": [(NS + ":mold_base", 1), ("minecraft:stick", 1), 1],
         "mold_gear": [(NS + ":mold_base", 1), ("minecraft:cobblestone", 1), 1],
-        "borer_casing": [(NS + ":iron_plate", 4), (NS + ":copper_plate", 2), (NS + ":iron_gear", 1), 4],
         "borer_core": [(NS + ":iron_plate", 4), (NS + ":iron_gear", 2), ("industry:processor", 1), ("minecraft:redstone", 2), 1],
         "borer_drill_steel": [("industry:steel_ingot", 4), (NS + ":iron_gear", 2), (NS + ":iron_plate", 1), 1],
         "borer_drill_tungsten": [("industry:tungsten_steel_ingot", 4), (NS + ":iron_gear", 2), (NS + ":iron_plate", 1), 1],

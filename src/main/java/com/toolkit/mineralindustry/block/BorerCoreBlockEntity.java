@@ -95,6 +95,10 @@ public class BorerCoreBlockEntity extends BlockEntity implements Container, Menu
     private int blocksDone = 0;
     /** 平移进行中：跳过结构自检，并抑制旧主控被移除时的掉落。 */
     private boolean moving = false;
+    /** 平移滑动动画的已同步进度 0..1（客户端 BER 按它平移整机模型；红石暂停时保持不动）。 */
+    private float moveAnimProgress = 0.0F;
+    /** 本次平移开始时是否需要铺路基（动画期间保留，落位时使用）。 */
+    private boolean moveNeedRoadbed = false;
 
     private final ContainerData dataAccess = new ContainerData() {
         @Override
@@ -334,6 +338,7 @@ public class BorerCoreBlockEntity extends BlockEntity implements Container, Menu
         out.putInt("FuelTime", fuelTime);
         out.putInt("BurnTotal", burnTotal);
         out.putInt("BlocksDone", blocksDone);
+        out.putFloat("MoveAnim", moveAnimProgress);
     }
 
     @Override
@@ -348,6 +353,7 @@ public class BorerCoreBlockEntity extends BlockEntity implements Container, Menu
         fuelTime = Math.max(0, in.getIntOr("FuelTime", 0));
         burnTotal = Math.max(0, in.getIntOr("BurnTotal", 0));
         blocksDone = Math.max(0, in.getIntOr("BlocksDone", 0));
+        moveAnimProgress = Math.max(0.0F, Math.min(1.0F, in.getFloatOr("MoveAnim", 0.0F)));
         moving = false;
         if (status < STATUS_IDLE || status > STATUS_INVALID) {
             status = STATUS_IDLE;
@@ -357,6 +363,16 @@ public class BorerCoreBlockEntity extends BlockEntity implements Container, Menu
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         return this.saveCustomOnly(registries);
+    }
+
+    /** 平移滑动动画进度 0..1（服务端每 tick 同步，客户端 BER 用）。 */
+    public float getMoveAnimProgress() {
+        return moveAnimProgress;
+    }
+
+    /** 整机拆除/平移前调用：让随后的方块移除不重复掉落内容物。 */
+    public void suppressRemovalDrops() {
+        this.moving = true;
     }
 
     @Override
@@ -394,41 +410,7 @@ public class BorerCoreBlockEntity extends BlockEntity implements Container, Menu
     }
 
     private boolean isStructureValid(ServerLevel sl) {
-        BlockState coreState = sl.getBlockState(worldPosition);
-        if (!(coreState.getBlock() instanceof BorerCoreBlock)) {
-            return false;
-        }
-        Direction f = coreState.getValue(BlockStateProperties.HORIZONTAL_FACING);
-        Direction r = f.getClockWise();
-        Block casingBlock = MineralBlocks.BORER_CASING.get();
-        // 后层 3x3：中心必须是朝向 f 的主控，其余 8 格必须是外壳
-        for (int i = -1; i <= 1; i++) {
-            for (int k = -1; k <= 1; k++) {
-                BlockPos p = worldPosition.offset(r.getStepX() * i, k, r.getStepZ() * i);
-                BlockState s = sl.getBlockState(p);
-                if (i == 0 && k == 0) {
-                    if (!(s.getBlock() instanceof BorerCoreBlock)
-                            || s.getValue(BlockStateProperties.HORIZONTAL_FACING) != f) {
-                        return false;
-                    }
-                } else if (s.getBlock() != casingBlock) {
-                    return false;
-                }
-            }
-        }
-        // 前层 3x3：9 个外壳，朝向必须与主控一致
-        for (int i = -1; i <= 1; i++) {
-            for (int k = -1; k <= 1; k++) {
-                BlockPos p = worldPosition.offset(
-                        f.getStepX() + r.getStepX() * i, k, f.getStepZ() + r.getStepZ() * i);
-                BlockState s = sl.getBlockState(p);
-                if (s.getBlock() != casingBlock
-                        || s.getValue(BlockStateProperties.HORIZONTAL_FACING) != f) {
-                    return false;
-                }
-            }
-        }
-        return true;
+        return BorerStructure.isValid(sl, worldPosition);
     }
 
     /** 前层目标格：T(i,k) = C + 2f + r*i + up*k。 */
@@ -469,9 +451,13 @@ public class BorerCoreBlockEntity extends BlockEntity implements Container, Menu
     }
 
     private void tick(ServerLevel sl) {
-        if (!moving && !isStructureValid(sl)) {
-            status = STATUS_INVALID;
-            return;
+        if (!moving) {
+            if (!isStructureValid(sl)) {
+                status = STATUS_INVALID;
+                return;
+            }
+            // 旧存档 / 旧版手动搭的机器 / 平移后：把 17 格外壳的 part 校正到当前整机坐标（新美术 17 模型拼装）
+            BorerStructure.syncParts(sl, worldPosition);
         }
         if (MineralConfig.BORER_PAUSE_ON_REDSTONE.get() && sl.hasNeighborSignal(worldPosition)) {
             status = STATUS_PAUSED;
@@ -674,42 +660,54 @@ public class BorerCoreBlockEntity extends BlockEntity implements Container, Menu
         BlockPos railPos = origin.below();
         BlockPos supportPos = origin.below(2);
         boolean hardcore = MineralConfig.BORER_HARDCORE_RAILS.get();
-        boolean needRoadbed = false;
-        if (hardcore) {
-            if (!items.get(SLOT_RAIL).is(Items.RAIL)) {
-                status = STATUS_NO_RAIL;
-                return;
-            }
-            BlockState supportState = sl.getBlockState(supportPos);
-            if (!supportState.isFaceSturdy(sl, supportPos, Direction.UP)) {
-                if (!items.get(SLOT_ROADBED).is(MineralItems.ROADBED.get())) {
-                    status = STATUS_NO_ROADBED;
-                    return;
-                }
-                if (!supportState.canBeReplaced()) {
-                    status = STATUS_OBSTRUCTED;
-                    return;
-                }
-                needRoadbed = true;
-            }
-        }
-        if (!ensureFuel(sl)) {
-            status = STATUS_NO_FUEL;
-            return;
-        }
         int moveTicks = Math.max(1, MineralConfig.BORER_MOVE_TICKS.get());
         if (!moving) {
+            // 只有「开始平移」这一 tick 检查铁轨/路基/燃料；一旦开始动画，必须完整走完，不能中途停住（否则方块停在隐藏态）
+            if (hardcore) {
+                if (!items.get(SLOT_RAIL).is(Items.RAIL)) {
+                    status = STATUS_NO_RAIL;
+                    return;
+                }
+                BlockState supportState = sl.getBlockState(supportPos);
+                moveNeedRoadbed = false;
+                if (!supportState.isFaceSturdy(sl, supportPos, Direction.UP)) {
+                    if (!items.get(SLOT_ROADBED).is(MineralItems.ROADBED.get())) {
+                        status = STATUS_NO_ROADBED;
+                        return;
+                    }
+                    if (!supportState.canBeReplaced()) {
+                        status = STATUS_OBSTRUCTED;
+                        return;
+                    }
+                    moveNeedRoadbed = true;
+                }
+            } else {
+                moveNeedRoadbed = false;
+            }
+            if (!ensureFuel(sl)) {
+                status = STATUS_NO_FUEL;
+                return;
+            }
             moving = true;
             progress = 0;
+            moveAnimProgress = 0.0F;
+            // 开始平滑移动动画：18 格实际方块进入 moving 隐藏态，核心 BER 负责画整机从旧位滑到新位
+            BorerStructure.setMoving(sl, worldPosition, true);
+            BlockState shown = sl.getBlockState(worldPosition);
+            sl.sendBlockUpdated(worldPosition, shown, shown, 3);
         }
         progress++;
         consumeFuelTick();
+        // 把动画进度同步给客户端 BER（每 tick 一次，最多 10 tick；暂停时 tickMoving 不会被调用，进度自然冻结）
+        moveAnimProgress = Math.max(0.0F, Math.min(1.0F, (float) progress / (float) moveTicks));
+        BlockState animState = sl.getBlockState(worldPosition);
+        sl.sendBlockUpdated(worldPosition, animState, animState, 3);
         if (progress < moveTicks) {
             status = STATUS_WORKING;
             setChanged();
             return;
         }
-        performMove(sl, f, origin, railPos, supportPos, needRoadbed, hardcore);
+        performMove(sl, f, origin, railPos, supportPos, moveNeedRoadbed, hardcore);
     }
 
     /**
@@ -721,8 +719,6 @@ public class BorerCoreBlockEntity extends BlockEntity implements Container, Menu
             boolean needRoadbed, boolean hardcore) {
         Direction r = f.getClockWise();
         BlockPos newCorePos = origin.relative(f);
-        BlockState casingState = MineralBlocks.BORER_CASING.get().defaultBlockState()
-                .setValue(BlockStateProperties.HORIZONTAL_FACING, f);
         BlockState coreState = MineralBlocks.BORER_CORE.get().defaultBlockState()
                 .setValue(BlockStateProperties.HORIZONTAL_FACING, f);
 
@@ -752,15 +748,27 @@ public class BorerCoreBlockEntity extends BlockEntity implements Container, Menu
             newBe.progress = 0;
             newBe.currentTicks = 0;
             newBe.moving = false;
+            newBe.moveAnimProgress = 0.0F;
             newBe.setChanged();
         }
 
-        // 3) 新前层 9 格外壳（位于旧前层再往前的 9 格）
+        // 3) 新前层 9 格外壳（位于旧前层再往前的 9 格）：新坐标系下 forward=1，part 0..8
         for (int i = -1; i <= 1; i++) {
             for (int k = -1; k <= 1; k++) {
                 BlockPos p = origin.offset(
                         f.getStepX() * 2 + r.getStepX() * i, k, f.getStepZ() * 2 + r.getStepZ() * i);
-                sl.setBlock(p, casingState, Block.UPDATE_ALL);
+                sl.setBlock(p, BorerStructure.casingState(f, 1, i, k + 1), Block.UPDATE_ALL);
+            }
+        }
+
+        // 3b) 旧前层其余 8 格外壳原地成为新后层：part 由前层 0..8 改为后层 9..16（中心已是新主控）
+        for (int i = -1; i <= 1; i++) {
+            for (int k = -1; k <= 1; k++) {
+                if (i == 0 && k == 0) {
+                    continue;
+                }
+                BlockPos p = newCorePos.offset(r.getStepX() * i, k, r.getStepZ() * i);
+                sl.setBlock(p, BorerStructure.casingState(f, 0, i, k + 1), Block.UPDATE_ALL);
             }
         }
 
@@ -777,7 +785,7 @@ public class BorerCoreBlockEntity extends BlockEntity implements Container, Menu
         if (newBe != null) {
             newBe.setChanged();
         }
-        // 5) 旧前层其余 8 格外壳保持不动，即新后层；旧主控对象此后不再被 tick（serverTick 守卫）
+        // 5) 旧主控对象此后不再被 tick（serverTick 守卫）
     }
 
     private static void consumeOne(NonNullList<ItemStack> list, int slot) {

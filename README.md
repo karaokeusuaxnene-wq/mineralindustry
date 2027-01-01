@@ -51,3 +51,39 @@ python tools\launch_client_selftest.py   # 实机自测：自动复制存档、�
 ## 许可
 
 MIT（见 `neoforge.mods.toml`）。
+
+## 掘进采矿机改为「单物品整机」（2027-01-01 晚）
+
+- `mineralindustry:borer_core` 物品改名为 **掘进采矿机**：右键地面一次性摆出 3 宽 × 3 高 × 2 深（18 格）整机，正面为 3×3 钻头面；空间不足提示 `mineralindustry.message.borer_no_space` 且不消耗。
+- 整机锚点 = 后层底部正中（放在地面/铁轨上），朝向 = 玩家水平面向的方向；18 格全部为 `borer_casing`，后层中心为 `borer_core`（核心）。
+- 挖任意一格（核心或外壳）→ 整机拆掉并在被挖处掉出 1 个掘进采矿机（创造不掉）；4 槽消耗品 + 27 格产物仓内容物一起掉出。
+- 右键任意一格（含外壳）→ 打开主控界面（`BorerCasingBlock.useWithoutItem`）。
+- `borer_casing` 不再有物品、配方、掉落表；`borer_core` 掉落表也移除（掉落由 `BorerStructure.dismantle` 代码给出），两者方块均为 `noLootTable()`。
+- 新增 `block/BorerStructure.java`、`item/BorerPlacerItem.java`；`BorerSelfTest` 增加 `borer/place-dismantle`（单物品摆放 18 格 / 任意格反查核心 / 空间不足 / 拆除掉 1 个物品与内容物）。
+- 已通过 `tools/build.py` 与 `tools/validate.py`（0 problems）；实机自测因内存未跑完，待有内存后再验证。
+
+## 新美术资源合入 + 掘进机 GUI 修复（2027-01-01 深夜）
+
+- 来源：`E:/ATX AI Work\2026-12-31-11-34-39\mineralindustry\art`（DSH 会话产出的「转盘钻头」资源包；已整包复制到本工程 `mineralindustry/art/` 保留生成脚本与预览）。
+- **GUI 错位根因**：旧 `textures/gui/container/borer.png` 是 176×196，而 `BorerCoreScreen` 用 `256×256` 纹理尺寸绘制 → 贴图被按 256 画布拉伸 1.45 倍，视觉槽位与实际槽位错位、物品栏标签压到格子上。
+  - 新包 `borer.png` 是 **256×256** 画布（左上 176×196 面板 + 右侧素材区），槽位坐标与 `BorerCoreMenu` 常量完全一致（4 槽 20/44/96/120,18；产物 8,48；背包 8,112；快捷栏 8,170；箭头 68,22；火苗 46,38）。
+  - `BorerCoreScreen` 改用新包的 `borer_arrow_empty/full.png` 与 `borer_flame_empty/full.png`：先画空底，再按进度/燃烧时间裁剪叠加满图。
+- **整机外观**：`borer_casing` 新增 `part` 属性（0..16），对应新包的 17 个整机拼装模型 `borer_casing_0..16` + `borer_core`（68 个 blockstate variants）；`BorerCasingBlock` 加 `PART = IntegerProperty(0..16)`。
+  - `BorerStructure.partFor(forward, side, height)`：前层（钻头面 forward=1，w=0）part 0..8；后层（核心层 forward=0，w=1，中心为核心位）part 9..16；`r=2-height, c=side+1`。
+  - `BorerStructure.place` 摆放时直接写入正确 part；`BorerCoreBlockEntity.tick` 对有效结构调用 `syncParts` 自动校正旧存档/旧搭建/平移后的 part；`performMove` 平移时重算新前层 9 格与新后层 8 格的 part。
+  - 旧的整块模型 `borer_casing.json` 与 `borer_casing_*` 旧贴图、`roadbed.png` 已删除；物品/模型/方块状态全部改用新包：`borer_core`（核心 16³ 模型 + 后置控制面板）、`roadbed`（`borer_roadbed` 贴图）、钻头物品模型。
+  - `items/borer_casing.json`、`models/item/borer_casing.json` 未拷入（外壳无物品，单物品整机仍是 `borer_core`）。
+- 校验：`tools/build.py` 通过（518,822 字节）；`tools/validate.py` 0 problems；新 jar 已覆盖同步 `mods/` 与实例 `mods/`。本轮仍未启动游戏实机验证。
+
+## 掘进机底部白斑修复 + 平移滑动动画（2027-01-01 23:20）
+
+- **正下方「虚空」/白斑**：新美术 `borer_cutterhead.png`（48×576 12 帧）与 `borer_rear.png` 的四角有 alpha=0 像素（圆形倒角裁切），模型未声明 `render_type`，solid 渲染把透明像素的白色 RGB 直接画出来 → 底部/边角出现白色空洞。处理：
+  1. 把所有 transparent 像素改成深色不透明（RGB 12,15,20，alpha 255），重刷 PNG；
+  2. 所有 `borer_casing_0..16` 与 `borer_core` 模型加 `"render_type": "minecraft:cutout"`；
+  3. 模型底部 4px 切角倒角（下缘内凹）会让机身看起来离地：把所有整机模型元素整体下沉 4px（`from/to.y -= 4.0`），外轮廓直接贴地；`borer_core` 物品图标改用未下沉的 `models/item/borer_core_icon.json`，保持背包图标居中。
+- **前进由瞬移改为平滑滑动**：
+  - `BorerCoreBlock` / `BorerCasingBlock` 新增 `moving` 布尔属性；`borer_casing.json` 136 variants、`borer_core.json` 8 variants（moving=true 指向空模型 `borer_hidden.json`）。
+  - 平移开始（phase 1 第 1 tick）服务器把 18 格切到 `moving=true`（真实方块隐藏），并同步 `MoveAnim` 进度；新增 `client/BorerCoreRenderer` BER 挂在主控上，用 `submitBlock` 把 18 格整机模型按进度从旧位平移 1 格画出；每 tick `moveAnimProgress = progress / moveTicks` 同步给客户端，所以红石暂停时动画冻结在半路，继续后接着滑。
+  - 平移结束 `performMove` 一次性落位并恢复 `moving=false`；`BorerStructure.syncParts` 每 tick 会清掉残留的 moving（旧存档/中断恢复），并负责 part 校正。
+  - 移动开始后（`moving=true`）不再中途因缺燃料/缺铁轨/红石而停下（只检查「开始平移」那一刻），避免方块卡在隐藏态；红石暂停仍按原逻辑在 tick 开头拦截（暂停时不动、可恢复）。
+- 构建：`tools/build.py` 通过（528,189 字节）；`tools/validate.py` 0 problems；jar 已同步到 `mods/` 与实例 `mods/`（SHA-256 `a7105ad1…dc5f`）。按用户要求未启动游戏实机验证。

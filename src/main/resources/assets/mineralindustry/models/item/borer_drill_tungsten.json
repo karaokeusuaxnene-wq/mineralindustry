@@ -1,6 +1,1 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "mineralindustry:item/borer_drill_tungsten"
-  }
-}
+{"parent":"minecraft:item/handheld","textures":{"layer0":"mineralindustry:item/borer_drill_tungsten"}}

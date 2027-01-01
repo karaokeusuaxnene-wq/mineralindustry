@@ -64,8 +64,10 @@ public final class MineralItems {
 
     public static final DeferredItem<BlockItem> HOT_PIPE = block(MineralBlocks.HOT_PIPE);
 
-    public static final DeferredItem<BlockItem> BORER_CASING = block(MineralBlocks.BORER_CASING);
-    public static final DeferredItem<BlockItem> BORER_CORE = block(MineralBlocks.BORER_CORE);
+    // 掘进采矿机：单物品整机（3×3×2）。外壳 borer_casing 只是结构件，不再有物品/配方/掉落表。
+    public static final DeferredItem<com.toolkit.mineralindustry.item.BorerPlacerItem> BORER_CORE =
+            reg("borer_core", props -> new com.toolkit.mineralindustry.item.BorerPlacerItem(MineralBlocks.BORER_CORE.get(), props),
+                    props -> props.stacksTo(1));
     public static final DeferredItem<BlockItem> ROADBED = block(MineralBlocks.ROADBED);
 
     // ---------------- 非 BlockItem（21） ----------------

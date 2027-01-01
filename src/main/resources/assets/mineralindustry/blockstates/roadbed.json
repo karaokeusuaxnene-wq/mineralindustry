@@ -1,7 +1,1 @@
-{
-  "variants": {
-    "": {
-      "model": "mineralindustry:block/roadbed"
-    }
-  }
-}
+{"variants":{"":{"model":"mineralindustry:block/roadbed"}}}

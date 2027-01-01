@@ -58,9 +58,8 @@
   "block.mineralindustry.hot_pipe": "Hot Pipe",
   "item.mineralindustry.hot_pipe": "Hot Pipe",
   "block.mineralindustry.borer_casing": "Borer Casing",
-  "item.mineralindustry.borer_casing": "Borer Casing",
-  "block.mineralindustry.borer_core": "Borer Core",
-  "item.mineralindustry.borer_core": "Borer Core",
+  "block.mineralindustry.borer_core": "Tunnel Borer Core",
+  "item.mineralindustry.borer_core": "Tunnel Borer",
   "block.mineralindustry.roadbed": "Roadbed",
   "item.mineralindustry.roadbed": "Roadbed",
   "block.mineralindustry.molten_iron": "Molten Iron",
@@ -131,7 +130,7 @@
   "mineralindustry.label.water": "Water",
   "mineralindustry.label.mold": "Mold",
   "mineralindustry.label.progress": "Progress",
-  "mineralindustry.container.borer_core": "Borer Core",
+  "mineralindustry.container.borer_core": "Tunnel Borer",
   "mineralindustry.label.drill": "Drill",
   "mineralindustry.label.fuel": "Fuel",
   "mineralindustry.label.rail": "Rail",
@@ -212,5 +211,7 @@
   "mineralindustry.grade.rich": "Rich",
   "mineralindustry.grade.fine": "Fine",
   "mineralindustry.grade.fuel": "Fuel",
-  "mineralindustry.grade.sulfur": "Sulfur"
+  "mineralindustry.grade.sulfur": "Sulfur",
+  "mineralindustry.message.borer_no_space": "Not enough space for a 3x3x2 Tunnel Borer",
+  "mineralindustry.tooltip.borer_placer": "Right-click ground to place the whole 3x3x2 machine; break any block to pick it up"
 }

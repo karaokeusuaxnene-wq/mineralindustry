@@ -58,9 +58,8 @@
   "block.mineralindustry.hot_pipe": "高温管道",
   "item.mineralindustry.hot_pipe": "高温管道",
   "block.mineralindustry.borer_casing": "掘进机外壳",
-  "item.mineralindustry.borer_casing": "掘进机外壳",
-  "block.mineralindustry.borer_core": "掘进机主控",
-  "item.mineralindustry.borer_core": "掘进机主控",
+  "block.mineralindustry.borer_core": "掘进采矿机核心",
+  "item.mineralindustry.borer_core": "掘进采矿机",
   "block.mineralindustry.roadbed": "路基",
   "item.mineralindustry.roadbed": "路基",
   "block.mineralindustry.molten_iron": "熔融铁",
@@ -212,5 +211,7 @@
   "mineralindustry.grade.rich": "富矿",
   "mineralindustry.grade.fine": "精矿",
   "mineralindustry.grade.fuel": "燃料",
-  "mineralindustry.grade.sulfur": "硫矿"
+  "mineralindustry.grade.sulfur": "硫矿",
+  "mineralindustry.message.borer_no_space": "空间不足，放不下整台掘进采矿机（3×3×2）",
+  "mineralindustry.tooltip.borer_placer": "右键地面一次性摆出 3×3×2 整机；挖任意一格收回"
 }
