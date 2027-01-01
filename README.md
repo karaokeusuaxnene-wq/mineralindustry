@@ -96,3 +96,9 @@ MIT（见 `neoforge.mods.toml`）。
 - **前进仍像瞬移的真正原因**：`BlockEntity.getUpdatePacket()` 原版默认返回 `null`，`ChunkHolder.broadcastBlockEntity` 拿到 null 什么都不发 → 客户端永远收不到 `MoveAnim` 进度，BER 一直把机器画在旧位置，10 tick 后 `performMove` 一次性写新方块 = 看起来瞬移。已在 `BorerCoreBlockEntity` 覆写 `getUpdatePacket()` 返回 `ClientboundBlockEntityDataPacket.create(this)`。
 - 运动节奏（按设计不变）：挖完前方 3×3 → 滑 1 格（`moveTicks` 默认 10 tick = 0.5s，可在 `config/mineralindustry-common.toml` 调大）→ 再挖 → 再滑。
 - `tools/build.py` 通过（528,337 字节）；`tools/validate.py` 0 problems；jar 已同步 `mods/` 与实例 `mods/`。
+
+## 掘进机「透视」修复：noOcclusion + 透明角回填金属板（2027-01-02 00:06）
+
+- **透视根因（主因）**：`BORER_CASING` / `BORER_CORE` 注册时没有 `.noOcclusion()`。模型不是完整立方体（四角切角、正面转盘外凸、表面凹凸），而方块默认 `canOcclude = true` → 相邻方块朝向机器的那一面被面剔除，只要机器模型轮廓有缺口/透明处，就直接看到方块内部与背后（"旁边的方块直接透视"）。已在 `MineralBlocks` 给两种方块加 `.noOcclusion()`。
+- **透明角回填**：`borer_cutterhead.png`（12 帧 48×48）与前/后板 `borer_rear.png` 的四角原本是 alpha=0（圆盘/圆角外），`cutout` 下就是真实破洞。已用 `borer_trim` 的深蓝钢板贴图按 16×16 平铺回填这些像素（不透明），正面 3×3 外圈与背面圆角变成平整金属板，不再穿透。
+- `tools/build.py` 通过（528,789 字节，含 noOcclusion）；`tools/validate.py` 0 problems；jar 已同步 `mods/` 与实例 `mods/`（SHA-256 `f87551d3…2685`）。运动滑动动画上一轮 `getUpdatePacket` 修复已生效（用户确认运动问题解决）。

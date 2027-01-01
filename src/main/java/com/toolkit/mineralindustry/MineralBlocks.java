@@ -73,10 +73,12 @@ public final class MineralBlocks {
             HotPipeBlock::new, props -> machine(props.sound(SoundType.METAL)).noOcclusion());
 
     // ---------------- 掘进采矿机 3 ----------------
+    // noOcclusion 必须加：模型不是完整立方体（四角切角、正面钻头外凸），
+    // 不加的话相邻方块朝机器的那一面会被剔除，从切角/缺口看过去就是透视（直接看到方块内部/背后）。
     public static final DeferredBlock<BorerCasingBlock> BORER_CASING = BLOCKS.registerBlock("borer_casing",
-            BorerCasingBlock::new, props -> machine(props.sound(SoundType.METAL)).noLootTable());
+            BorerCasingBlock::new, props -> machine(props.sound(SoundType.METAL)).noOcclusion().noLootTable());
     public static final DeferredBlock<BorerCoreBlock> BORER_CORE = BLOCKS.registerBlock("borer_core",
-            BorerCoreBlock::new, props -> machine(props.sound(SoundType.METAL)).noLootTable());
+            BorerCoreBlock::new, props -> machine(props.sound(SoundType.METAL)).noOcclusion().noLootTable());
     public static final DeferredBlock<Block> ROADBED = BLOCKS.registerBlock("roadbed",
             Block::new, props -> props.mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM).strength(1.5F, 1.5F)
                     .requiresCorrectToolForDrops().sound(SoundType.STONE));
