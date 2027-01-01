@@ -87,3 +87,12 @@ MIT（见 `neoforge.mods.toml`）。
   - 平移结束 `performMove` 一次性落位并恢复 `moving=false`；`BorerStructure.syncParts` 每 tick 会清掉残留的 moving（旧存档/中断恢复），并负责 part 校正。
   - 移动开始后（`moving=true`）不再中途因缺燃料/缺铁轨/红石而停下（只检查「开始平移」那一刻），避免方块卡在隐藏态；红石暂停仍按原逻辑在 tick 开头拦截（暂停时不动、可恢复）。
 - 构建：`tools/build.py` 通过（528,189 字节）；`tools/validate.py` 0 problems；jar 已同步到 `mods/` 与实例 `mods/`（SHA-256 `a7105ad1…dc5f`）。按用户要求未启动游戏实机验证。
+
+## 掘进机修复：透明贴图还原、去下沉、底裙接地、getUpdatePacket 同步动画（2027-01-01 23:50）
+
+- **顶部透出体外（绿色天光缝隙）+ 黑角**：上一轮把全部 `borer_casing_0..16` / `borer_core` 模型整体下沉 4px，导致顶行离地顶不到天花板（上缘露出 4px 空隙看到外面地形），同时把 `borer_cutterhead.png` / `borer_rear.png` 的透明像素填成近黑色，角落出现黑斑。已**还原模型几何与原始美术逐元素一致**（y 0..16，与 `art/pack` 原始输出比对相同），贴图恢复原始 alpha，只保留 `render_type: cutout`（透明角真正透明）。
+- **底部切角导致的接地缝隙**：给底排 6 个外壳（part 6/7/8/14/15/16）追加一块 `[-0.05, -0.05, -0.05]..[16.05, 4, 16.05]` 的**底裙**（`#trim` 贴图），封死 45° 下切角，机器底边直接贴地。
+- **补 `particle` 贴图引用**：所有 18 个 borer 模型加 `"particle": "mineralindustry:block/borer_trim"`，消除日志 `Missing texture references ... particle` 警告。
+- **前进仍像瞬移的真正原因**：`BlockEntity.getUpdatePacket()` 原版默认返回 `null`，`ChunkHolder.broadcastBlockEntity` 拿到 null 什么都不发 → 客户端永远收不到 `MoveAnim` 进度，BER 一直把机器画在旧位置，10 tick 后 `performMove` 一次性写新方块 = 看起来瞬移。已在 `BorerCoreBlockEntity` 覆写 `getUpdatePacket()` 返回 `ClientboundBlockEntityDataPacket.create(this)`。
+- 运动节奏（按设计不变）：挖完前方 3×3 → 滑 1 格（`moveTicks` 默认 10 tick = 0.5s，可在 `config/mineralindustry-common.toml` 调大）→ 再挖 → 再滑。
+- `tools/build.py` 通过（528,337 字节）；`tools/validate.py` 0 problems；jar 已同步 `mods/` 与实例 `mods/`。

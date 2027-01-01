@@ -17,6 +17,9 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -363,6 +366,17 @@ public class BorerCoreBlockEntity extends BlockEntity implements Container, Menu
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         return this.saveCustomOnly(registries);
+    }
+
+    /**
+     * 必须显式返回数据包：原版默认 getUpdatePacket() 返回 null，ChunkHolder.broadcastBlockEntity
+     * 拿到 null 就什么都不发 → 客户端永远收不到 MoveAnim 进度，平移时整机会停在原位，
+     * 落位那一 tick 才突然出现在前一格（看起来是瞬移）。返回 create(this) 后，
+     * 每个 tick 的 sendBlockUpdated 才会把进度同步给客户端 BER。
+     */
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     /** 平移滑动动画进度 0..1（服务端每 tick 同步，客户端 BER 用）。 */
