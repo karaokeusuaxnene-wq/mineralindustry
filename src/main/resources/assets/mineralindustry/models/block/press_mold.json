@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "front": "mineralindustry:block/press_mold_front",
+    "side": "mineralindustry:block/press_mold_side",
+    "top": "mineralindustry:block/press_mold_top",
+    "bottom": "mineralindustry:block/press_mold_side"
+  }
+}

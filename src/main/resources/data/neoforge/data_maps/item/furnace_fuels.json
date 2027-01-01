@@ -1,0 +1,16 @@
+{
+  "values": {
+    "mineralindustry:coal_ore_lignite": {
+      "burn_time": 400
+    },
+    "mineralindustry:coal_ore_bituminous": {
+      "burn_time": 800
+    },
+    "mineralindustry:coal_ore_anthracite": {
+      "burn_time": 1600
+    },
+    "mineralindustry:coal_ore_coking": {
+      "burn_time": 800
+    }
+  }
+}

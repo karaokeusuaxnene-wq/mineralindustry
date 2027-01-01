@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "mineralindustry:mold_base",
+    "mineralindustry:iron_plate"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mineralindustry:mold_plate"
+  }
+}

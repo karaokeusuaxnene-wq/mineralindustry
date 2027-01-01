@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "mineralindustry:iron_ore_hematite",
+    "mineralindustry:iron_ore_magnetite",
+    "mineralindustry:copper_ore_chalcocite",
+    "mineralindustry:copper_ore_cuprite",
+    "mineralindustry:gold_ore_placer",
+    "mineralindustry:gold_ore_electrum",
+    "mineralindustry:gold_ore_calaverite",
+    "mineralindustry:gold_ore_native",
+    "mineralindustry:coal_ore_anthracite",
+    "mineralindustry:coal_ore_coking"
+  ]
+}

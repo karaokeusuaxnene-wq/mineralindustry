@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:glass",
+    "minecraft:glass",
+    "minecraft:glass",
+    "minecraft:glass",
+    "mineralindustry:iron_plate",
+    "mineralindustry:iron_plate"
+  ],
+  "result": {
+    "count": 4,
+    "id": "mineralindustry:arc_furnace_wall"
+  }
+}

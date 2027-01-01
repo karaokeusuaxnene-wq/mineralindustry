@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "mineralindustry:iron_plate",
+    "mineralindustry:iron_plate",
+    "mineralindustry:iron_plate",
+    "mineralindustry:iron_plate",
+    "mineralindustry:iron_gear",
+    "mineralindustry:iron_gear",
+    "industry:processor",
+    "minecraft:redstone",
+    "minecraft:redstone"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mineralindustry:borer_core"
+  }
+}

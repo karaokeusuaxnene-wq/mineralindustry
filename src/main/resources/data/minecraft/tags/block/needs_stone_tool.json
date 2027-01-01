@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "mineralindustry:iron_ore_poor",
+    "mineralindustry:iron_ore_limonite",
+    "mineralindustry:copper_ore_malachite",
+    "mineralindustry:copper_ore_chalcopyrite",
+    "mineralindustry:coal_ore_lignite",
+    "mineralindustry:coal_ore_bituminous",
+    "mineralindustry:pyrite_ore"
+  ]
+}

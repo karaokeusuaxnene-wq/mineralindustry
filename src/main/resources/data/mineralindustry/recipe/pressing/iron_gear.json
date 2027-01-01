@@ -1,0 +1,13 @@
+{
+  "type": "mineralindustry:pressing",
+  "fluid": "mineralindustry:molten_iron",
+  "metal": 4000,
+  "water": 2000,
+  "mold": "mineralindustry:mold_gear",
+  "result": {
+    "id": "mineralindustry:iron_gear",
+    "count": 1
+  },
+  "ticks": 40,
+  "eu_per_tick": 30
+}

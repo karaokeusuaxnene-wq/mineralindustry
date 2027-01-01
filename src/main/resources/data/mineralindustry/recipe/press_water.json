@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "mineralindustry:iron_plate",
+    "mineralindustry:iron_plate",
+    "mineralindustry:iron_plate",
+    "mineralindustry:iron_plate",
+    "minecraft:bucket"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mineralindustry:press_water"
+  }
+}

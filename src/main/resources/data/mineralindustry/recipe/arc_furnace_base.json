@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "mineralindustry:iron_plate",
+    "mineralindustry:iron_plate",
+    "minecraft:stone_bricks",
+    "minecraft:stone_bricks",
+    "minecraft:stone_bricks",
+    "minecraft:stone_bricks",
+    "minecraft:coal",
+    "minecraft:coal"
+  ],
+  "result": {
+    "count": 4,
+    "id": "mineralindustry:arc_furnace_base"
+  }
+}

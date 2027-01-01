@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "mineralindustry:iron_plate",
+    "mineralindustry:iron_plate",
+    "mineralindustry:copper_plate",
+    "mineralindustry:copper_plate",
+    "minecraft:redstone",
+    "minecraft:redstone"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mineralindustry:arc_furnace_power"
+  }
+}

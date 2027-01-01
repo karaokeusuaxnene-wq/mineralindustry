@@ -1,0 +1,8 @@
+{
+  "type": "mineralindustry:arc_smelting",
+  "ingredient": "minecraft:iron_block",
+  "fluid": "mineralindustry:molten_iron",
+  "amount": 9000,
+  "ticks": 100,
+  "eu_per_tick": 40
+}

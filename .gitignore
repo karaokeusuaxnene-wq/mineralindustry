@@ -1,0 +1,14 @@
+﻿# Build output & logs
+build/
+logs/
+*.pyc
+__pycache__/
+*.class
+*.log
+
+# Local editor / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

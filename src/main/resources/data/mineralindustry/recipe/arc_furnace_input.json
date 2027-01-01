@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "mineralindustry:iron_plate",
+    "mineralindustry:iron_plate",
+    "minecraft:hopper",
+    "mineralindustry:iron_gear"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mineralindustry:arc_furnace_input"
+  }
+}

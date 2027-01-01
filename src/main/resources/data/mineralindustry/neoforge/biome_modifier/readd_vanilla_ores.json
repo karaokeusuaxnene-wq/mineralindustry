@@ -1,0 +1,18 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": [
+    "mineralindustry:ore_iron_upper",
+    "mineralindustry:ore_iron_middle",
+    "mineralindustry:ore_iron_small",
+    "mineralindustry:ore_copper",
+    "mineralindustry:ore_copper_large",
+    "mineralindustry:ore_gold",
+    "mineralindustry:ore_gold_extra",
+    "mineralindustry:ore_gold_lower",
+    "mineralindustry:ore_coal_upper",
+    "mineralindustry:ore_coal_lower",
+    "mineralindustry:veins"
+  ],
+  "step": "underground_ores"
+}

@@ -1,0 +1,8 @@
+{
+  "type": "mineralindustry:arc_smelting",
+  "ingredient": "minecraft:raw_copper",
+  "fluid": "mineralindustry:molten_copper",
+  "amount": 1000,
+  "ticks": 20,
+  "eu_per_tick": 40
+}

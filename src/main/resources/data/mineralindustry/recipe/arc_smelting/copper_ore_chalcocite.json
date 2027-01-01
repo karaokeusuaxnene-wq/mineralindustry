@@ -1,0 +1,8 @@
+{
+  "type": "mineralindustry:arc_smelting",
+  "ingredient": "mineralindustry:copper_ore_chalcocite",
+  "fluid": "mineralindustry:molten_copper",
+  "amount": 50,
+  "ticks": 5,
+  "eu_per_tick": 40
+}

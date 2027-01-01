@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mineralindustry:block/arc_furnace_output"
+    },
+    "facing=east": {
+      "model": "mineralindustry:block/arc_furnace_output",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mineralindustry:block/arc_furnace_output",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mineralindustry:block/arc_furnace_output",
+      "y": 270
+    }
+  }
+}

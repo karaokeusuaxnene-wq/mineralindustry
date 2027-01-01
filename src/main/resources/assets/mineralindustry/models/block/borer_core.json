@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "front": "mineralindustry:block/borer_core_front",
+    "side": "mineralindustry:block/borer_core_side",
+    "top": "mineralindustry:block/borer_core_top",
+    "bottom": "mineralindustry:block/borer_core_side"
+  }
+}

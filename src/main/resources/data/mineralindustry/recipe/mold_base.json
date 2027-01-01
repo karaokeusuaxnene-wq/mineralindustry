@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "industry:steel_ingot",
+    "industry:steel_ingot",
+    "mineralindustry:iron_plate"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mineralindustry:mold_base"
+  }
+}

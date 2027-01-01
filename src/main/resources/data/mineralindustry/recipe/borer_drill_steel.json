@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "industry:steel_ingot",
+    "industry:steel_ingot",
+    "industry:steel_ingot",
+    "industry:steel_ingot",
+    "mineralindustry:iron_gear",
+    "mineralindustry:iron_gear",
+    "mineralindustry:iron_plate"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mineralindustry:borer_drill_steel"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "mineralindustry:block/press_launder_top",
+    "bottom": "mineralindustry:block/press_launder_bottom",
+    "side": "mineralindustry:block/press_launder_side"
+  }
+}

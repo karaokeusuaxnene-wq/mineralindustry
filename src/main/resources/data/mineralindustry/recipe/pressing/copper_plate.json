@@ -1,0 +1,13 @@
+{
+  "type": "mineralindustry:pressing",
+  "fluid": "mineralindustry:molten_copper",
+  "metal": 1000,
+  "water": 500,
+  "mold": "mineralindustry:mold_plate",
+  "result": {
+    "id": "mineralindustry:copper_plate",
+    "count": 1
+  },
+  "ticks": 20,
+  "eu_per_tick": 20
+}

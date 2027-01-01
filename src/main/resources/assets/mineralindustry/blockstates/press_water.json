@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mineralindustry:block/press_water"
+    },
+    "facing=east": {
+      "model": "mineralindustry:block/press_water",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mineralindustry:block/press_water",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mineralindustry:block/press_water",
+      "y": 270
+    }
+  }
+}

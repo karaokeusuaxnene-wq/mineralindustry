@@ -1,0 +1,8 @@
+{
+  "type": "mineralindustry:arc_smelting",
+  "ingredient": "mineralindustry:copper_ore_cuprite",
+  "fluid": "mineralindustry:molten_copper",
+  "amount": 80,
+  "ticks": 5,
+  "eu_per_tick": 40
+}

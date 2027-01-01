@@ -1,0 +1,33 @@
+modLoader = "javafml"
+loaderVersion = "*"
+license = "MIT"
+
+[[mods]]
+modId = "mineralindustry"
+version = "1.0.0"
+displayName = "矿物工业 (Mineral Industry)"
+authors = "ToolKit"
+description = '''
+矿物工业：巨型矿脉、电弧冶炼炉、高温管道、冲压机与掘进采矿机。
+'''
+
+[[dependencies.mineralindustry]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.11.0,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.mineralindustry]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.11]"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.mineralindustry]]
+modId = "industry"
+type = "required"
+versionRange = "[1.0.0,)"
+ordering = "AFTER"
+side = "BOTH"

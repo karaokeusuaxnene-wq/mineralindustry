@@ -1,0 +1,8 @@
+{
+  "type": "mineralindustry:arc_smelting",
+  "ingredient": "mineralindustry:copper_ore_malachite",
+  "fluid": "mineralindustry:molten_copper",
+  "amount": 10,
+  "ticks": 5,
+  "eu_per_tick": 40
+}

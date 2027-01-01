@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mineralindustry:block/borer_casing"
+    },
+    "facing=east": {
+      "model": "mineralindustry:block/borer_casing",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mineralindustry:block/borer_casing",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mineralindustry:block/borer_casing",
+      "y": 270
+    }
+  }
+}

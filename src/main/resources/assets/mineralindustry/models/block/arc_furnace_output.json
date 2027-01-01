@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "front": "mineralindustry:block/arc_furnace_output_front",
+    "side": "mineralindustry:block/arc_furnace_output_side",
+    "top": "mineralindustry:block/arc_furnace_output_side",
+    "bottom": "mineralindustry:block/arc_furnace_output_side"
+  }
+}

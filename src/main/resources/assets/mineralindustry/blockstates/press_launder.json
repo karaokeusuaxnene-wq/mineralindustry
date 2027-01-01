@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "mineralindustry:block/press_launder"
+    },
+    "lit=true": {
+      "model": "mineralindustry:block/press_launder"
+    }
+  }
+}
