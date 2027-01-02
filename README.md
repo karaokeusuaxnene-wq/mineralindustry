@@ -106,3 +106,7 @@ MIT（见 `neoforge.mods.toml`）。
 ## 小修：物品模型 borer_core 缺失 particle 引用（2027-01-02 12:10）
 
 - 日志 `Missing texture references in model mineralindustry:item/borer_core: particle`：物品图标模型 `models/item/borer_core_icon.json`（`borer_core.json` 的 parent）缺少 `particle` 贴图键。已补 `"particle": "mineralindustry:block/borer_trim"`。
+
+## 小修：物品模型 borer_core 缺失 particle 引用（2027-01-02 12:10）
+
+- 日志 `Missing texture references in model mineralindustry:item/borer_core: particle`：物品图标模型 `models/item/borer_core_icon.json`（`borer_core.json` 的 parent）缺少 `particle` 贴图键。已补 `"particle": "mineralindustry:block/borer_trim"`。
